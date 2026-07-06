@@ -1,0 +1,6 @@
+interface:
+  display_name: "Grok Media"
+  short_description: "Generate images and videos through grok's logged-in session (image_gen / image_to_video), no API cost"
+  default_prompt: "Use $grok media generation to create the requested image or video and save it to disk with grok-media.mjs."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Grok Search"
+  short_description: "Agent-first Grok web and X search"
+  default_prompt: "Use $grok-search to gather recent web or X evidence with citations for this question."
+policy:
+  allow_implicit_invocation: true

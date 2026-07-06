@@ -1,0 +1,12 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Scratch / generated media (don't ship demo outputs)
+scratchpad/
+*.tmp
+tmp/
