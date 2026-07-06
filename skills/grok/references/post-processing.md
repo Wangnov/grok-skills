@@ -29,14 +29,16 @@ ffmpeg -hide_banner -encoders  | grep -Ei 'vp9|prores|libx264|gif'
 
 ## 1. 绿幕 / Chroma Key 抠像
 
-> 💎 **AI 素材要 alpha 的铁律（实战浓缩）**：AI 视频不含 alpha 通道、只能事后抠，而**半透明 + 全色谱是色键两大天敌**——要任意背景的干净 alpha，就在**生成时**把主体设计成**不透明、避开幕色、无外发光、锐利边缘**；只需深色背景则用黑底 + `mix-blend-mode:screen`（不抠，发光最保真）。**格式坑**：VP9 webm 的 alpha 在 ffmpeg 8.x 编码有 bug（丢 alpha），改用 animated WebP（`img2webp -lossy -q60`）出真 alpha。
+> 💎 **AI 素材要 alpha 的实战要点**：AI 视频不含 alpha 通道、只能事后抠。两条主路——**① 黑底 luma-as-alpha**（亮度当透明度）能保留半透明与发光、直接出真 alpha webm；**② 绿幕 chromakey** 边缘更锐。**走绿幕抠像时**，主体要**不透明、避开幕色、无外发光、锐利边缘**（半透明 + 全色谱是色键两大天敌）；只需深色背景则用黑底 + `mix-blend-mode:screen`（不抠、发光最保真）。
+>
+> **格式提示**：VP9 webm alpha 编码是好的、浏览器原生支持、比 webp 小。验证是否带 alpha 用 `mkvinfo x.webm | grep AlphaMode`（=1 即成功），别用 ffmpeg 自解码验证（overlay / alphaextract / ffprobe pix_fmt 会因原生 vp9 解码器不读 alpha 而误报无 alpha，trac #11165）；命令行要处理 alpha webm 时加 `-c:v libvpx-vp9`。animated WebP 仅作简单 `<img>` 场景备选。
 
 **原理**：`chromakey=<颜色>:<similarity>:<blend>` 按与关键色的距离把背景变透明；`despill` 去主体边缘溢色。素材质量（均匀打光的纯绿、主体不含绿）决定上限。
 
 **参考命令**（三选一，按需求）：
 
 ```bash
-# ① 透明 webm（VP9+alpha）—— ⚠️ ffmpeg 8.x 的 libvpx 可能整段丢 alpha（输出 yuv420p）；务必 ffprobe 验证 pix_fmt，不行改用 animated WebP（见上方铁律）
+# ① 透明 webm（VP9+alpha）—— 浏览器首选、比 webp 小。注：ffprobe 报 yuv420p 是正常的（alpha 存 BlockAdditional）；验证用 mkvinfo，别用 ffmpeg overlay 自解码（#11165）
 ffmpeg -i in.mp4 -vf "chromakey=0x00FF00:0.30:0.10,despill=type=green" \
   -c:v libvpx-vp9 -pix_fmt yuva420p -auto-alt-ref 0 -an out.webm
 
